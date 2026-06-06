@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Tes Kepribadian Gratis - Lima Elemen Kepribadian</title>
+  <meta name="description" content="Ikuti tes kepribadian Lima Elemen gratis selama 5 menit. Jawab 20 pertanyaan untuk menemukan sifat elemental dan keseimbangan Yin-Yang kamu." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --wood: #4a7c59; --fire: #c0392b; --earth: #c89b3c; --metal: #7f8c8d; --water: #1a5276;
+      --bg: #faf8f3; --ink: #1c1c1c; --muted: #6b6b6b; --card: #ffffff; --border: #e8e0d0;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--ink); min-height: 100vh; display: flex; flex-direction: column; }
+
+    .test-header { position: fixed; top: 0; left: 0; right: 0; z-index: 100; background: rgba(250,248,243,0.97); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); padding: 1rem 2rem; display: flex; align-items: center; justify-content: space-between; }
+    .test-header a { color: var(--muted); text-decoration: none; font-size: 0.9rem; }
+    .test-header a:hover { color: var(--ink); }
+    .test-header .exit { color: var(--muted); font-size: 0.9rem; cursor: pointer; background: none; border: none; font-family: inherit; }
+
+    .progress-bar-wrap { position: fixed; top: 57px; left: 0; right: 0; z-index: 99; height: 3px; background: var(--border); }
+    .progress-bar { height: 100%; background: var(--wood); transition: width 0.4s ease; }
+
+    .test-main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 100px 2rem 4rem; }
+    .question-wrap { max-width: 680px; width: 100%; animation: fadeSlide 0.4s ease; }
+    .q-counter { font-size: 0.8rem; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 1rem; }
+    .question-wrap h2 { font-family: 'Playfair Display', serif; font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 700; margin-bottom: 2.5rem; line-height: 1.3; }
+    .options { display: flex; flex-direction: column; gap: 1rem; }
+    .option-btn { background: var(--card); border: 1px solid var(--border); border-radius: 4px; padding: 1.2rem 1.5rem; text-align: left; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 0.95rem; color: var(--ink); transition: border-color 0.2s, background 0.2s, transform 0.15s; display: flex; align-items: flex-start; gap: 1rem; }
+    .option-btn:hover { border-color: var(--wood); background: #f5faf7; transform: translateX(4px); }
+    .option-btn.selected { border-color: var(--wood); background: #f0f8f3; }
+    .opt-num { flex-shrink: 0; width: 28px; height: 28px; border: 1px solid var(--border); border-radius: 2px; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 600; color: var(--muted); transition: background 0.2s, color 0.2s; }
+    .option-btn.selected .opt-num { background: var(--wood); color: #fff; border-color: var(--wood); }
+
+    .nav-btns { display: flex; justify-content: flex-end; margin-top: 2.5rem; gap: 1rem; }
+    .btn-next { background: var(--ink); color: #fff; border: none; border-radius: 2px; padding: 0.9rem 2rem; font-family: 'DM Sans', sans-serif; font-size: 0.95rem; font-weight: 500; cursor: pointer; transition: opacity 0.2s; }
+    .btn-next:disabled { opacity: 0.35; cursor: not-allowed; }
+    .btn-next:not(:disabled):hover { opacity: 0.85; }
+
+    /* RESULT */
+    .result-wrap { max-width: 680px; width: 100%; animation: fadeSlide 0.5s ease; display: none; }
+    .result-tag { font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; font-weight: 600; margin-bottom: 0.5rem; }
+    .result-wrap h1 { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 900; margin-bottom: 0.5rem; }
+    .result-subtitle { font-size: 1.1rem; color: var(--muted); margin-bottom: 2rem; font-style: italic; }
+    .result-cards { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin-bottom: 2rem; }
+    .res-card { background: var(--card); border: 1px solid var(--border); border-radius: 4px; padding: 1.2rem; }
+    .res-card h4 { font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.5rem; }
+    .res-card p { font-size: 0.9rem; }
+    .result-desc { background: var(--card); border: 1px solid var(--border); border-radius: 4px; padding: 1.5rem; margin-bottom: 2rem; font-size: 0.95rem; color: var(--muted); line-height: 1.8; }
+    .result-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .btn-retake { background: none; border: 1px solid var(--border); border-radius: 2px; padding: 0.9rem 2rem; font-family: 'DM Sans', sans-serif; font-size: 0.95rem; cursor: pointer; color: var(--ink); transition: border-color 0.2s; }
+    .btn-retake:hover { border-color: var(--ink); }
+
+    @keyframes fadeSlide { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body>
+
+<header class="test-header">
+  <a href="index.html">← Kembali</a>
+  <span id="q-label" style="font-size:0.85rem;color:var(--muted)">Pertanyaan 1 dari 20</span>
+  <button class="exit" onclick="location.href='index.html'">Keluar</button>
+</header>
+
+<div class="progress-bar-wrap">
+  <div class="progress-bar" id="progress-bar" style="width:5%"></div>
+</div>
+
+<main class="test-main">
+  <div class="question-wrap" id="question-wrap">
+    <div class="q-counter" id="q-counter">Pertanyaan 1 dari 20 · 5%</div>
+    <h2 id="q-text"></h2>
+    <div class="options" id="options"></div>
+    <div class="nav-btns">
+      <button class="btn-next" id="btn-next" disabled>Selanjutnya</button>
+    </div>
+  </div>
+
+  <div class="result-wrap" id="result-wrap">
+    <div class="result-tag" id="res-tag"></div>
+    <h1 id="res-title"></h1>
+    <div class="result-subtitle" id="res-subtitle"></div>
+    <div class="result-cards">
+      <div class="res-card"><h4>Elemen</h4><p id="res-element"></p></div>
+      <div class="res-card"><h4>Energi</h4><p id="res-energy"></p></div>
+      <div class="res-card"><h4>Kekuatan Utama</h4><p id="res-strength"></p></div>
+    </div>
+    <div class="result-desc" id="res-desc"></div>
+    <div class="result-actions">
+      <a href="arketipe.html" class="btn-next" style="text-decoration:none;display:inline-block">Jelajahi Semua Tipe</a>
+      <button class="btn-retake" id="btn-retake">Ikuti Tes Lagi</button>
+    </div>
+  </div>
+</main>
+
+<script>
+const questions = [
+  {
+    text: "Kalau ada proyek baru, kamu biasanya ngapain duluan?",
+    options: [
+      { text: "Langsung mulai aja, nanti dipikirin sambil jalan", element: "wood-yang" },
+      { text: "Bikin rencana dulu biar semuanya jelas", element: "metal-yang" },
+      { text: "Pastiin dulu semua orang siap dan nyaman", element: "earth-yin" },
+      { text: "Mikir dulu — apa tujuan besarnya?", element: "water-yin" }
+    ]
+  },
+  {
+    text: "Waktu harus ambil keputusan penting, kamu lebih sering:",
+    options: [
+      { text: "Percaya insting dan langsung mutusin", element: "wood-yang" },
+      { text: "Dengerin pendapat dari semua sisi dulu", element: "water-yin" },
+      { text: "Tanya orang-orang yang kamu percaya", element: "earth-yin" },
+      { text: "Lihat data dan fakta yang ada", element: "metal-yang" }
+    ]
+  },
+  {
+    text: "Di acara atau kumpul-kumpul, kamu biasanya:",
+    options: [
+      { text: "Jadi yang ramai dan bikin suasana hidup", element: "fire-yang" },
+      { text: "Dengerin dulu sebelum ikut ngobrol", element: "water-yin" },
+      { text: "Pastiin semua orang merasa nyaman", element: "earth-yin" },
+      { text: "Lebih suka ngobrol serius sama satu orang", element: "fire-yin" }
+    ]
+  },
+  {
+    text: "Waktu ada konflik, reaksi pertama kamu:",
+    options: [
+      { text: "Langsung hadapin dan selesaikan", element: "wood-yang" },
+      { text: "Cari jalan tengah biar semua senang", element: "earth-yin" },
+      { text: "Mundur dulu, pikirin baik-baik", element: "water-yin" },
+      { text: "Pegang prinsip dan tegasin batasan", element: "metal-yang" }
+    ]
+  },
+  {
+    text: "Yang bikin kamu semangat kerja itu:",
+    options: [
+      { text: "Capai target dan lihat hasilnya nyata", element: "wood-yang" },
+      { text: "Bisa kasih semangat dan dekat sama orang lain", element: "fire-yang" },
+      { text: "Tim yang rukun dan saling dukung", element: "earth-yin" },
+      { text: "Nemuin pola tersembunyi dan bikin strategi", element: "water-yang" }
+    ]
+  },
+  {
+    text: "Cara kamu recharge setelah capek:",
+    options: [
+      { text: "Olahraga atau gerak-gerak fisik", element: "wood-yang" },
+      { text: "Kumpul sama teman, ngobrol, ketawa", element: "fire-yang" },
+      { text: "Sendirian, tenang, diam sebentar", element: "water-yin" },
+      { text: "Ngurus atau nemenin orang yang disayang", element: "earth-yin" }
+    ]
+  },
+  {
+    text: "Di dalam tim, kamu paling sering jadi:",
+    options: [
+      { text: "Yang dorong semua orang maju", element: "wood-yang" },
+      { text: "Yang kasih semangat dan bikin suasana positif", element: "fire-yang" },
+      { text: "Yang jaga supaya tim tetap kompak", element: "earth-yin" },
+      { text: "Yang cek kualitas dan pastiin standarnya oke", element: "metal-yang" }
+    ]
+  },
+  {
+    text: "Waktu ada masalah besar, kamu biasanya:",
+    options: [
+      { text: "Pecah jadi langkah-langkah kecil yang bisa dikerjain", element: "metal-yang" },
+      { text: "Cari inspirasi dari orang-orang yang sukses", element: "fire-yang" },
+      { text: "Diam, renungin, dengerin intuisi sendiri", element: "water-yin" },
+      { text: "Minta bantuan atau cerita ke orang terdekat", element: "earth-yin" }
+    ]
+  },
+  {
+    text: "Tempat kerja ideal kamu itu seperti apa?",
+    options: [
+      { text: "Seru, cepat, tiap hari ada hal baru", element: "wood-yang" },
+      { text: "Banyak interaksi dan kerja bareng orang", element: "fire-yang" },
+      { text: "Jelas aturannya, rapi, ada sistem yang baik", element: "metal-yang" },
+      { text: "Tenang, bisa fokus, bisa mikir dalam-dalam", element: "water-yin" }
+    ]
+  },
+  {
+    text: "Soal perubahan, kamu orangnya:",
+    options: [
+      { text: "Suka banget — perubahan itu peluang!", element: "wood-yang" },
+      { text: "Fleksibel, bisa ikutin kondisi", element: "wood-yin" },
+      { text: "Lebih suka yang stabil, tapi bisa adaptasi", element: "earth-yin" },
+      { text: "Mikir dampaknya dulu sebelum terima", element: "metal-yang" }
+    ]
+  },
+  {
+    text: "Kalau lagi ngobrol, kamu lebih suka:",
+    options: [
+      { text: "Bahas ide besar dan impian ke depan", element: "wood-yang" },
+      { text: "Cerita pengalaman dan curhat", element: "fire-yin" },
+      { text: "Dengerin dan pahami cerita orang lain", element: "earth-yin" },
+      { text: "Bahas hal-hal yang dalam dan bermakna", element: "water-yin" }
+    ]
+  },
+  {
+    text: "Waktu lagi stres, kamu cenderung:",
+    options: [
+      { text: "Jadi lebih agresif, maksa semuanya cepat beres", element: "wood-yang" },
+      { text: "Jadi lebay atau cari perhatian tanpa sadar", element: "fire-yang" },
+      { text: "Nahan perasaan dan korbanin diri sendiri", element: "earth-yin" },
+      { text: "Mengurung diri dan jauhin orang lain", element: "water-yin" }
+    ]
+  },
+  {
+    text: "Hal yang paling kamu cari dalam hubungan:",
+    options: [
+      { text: "Setia dan saling dukung buat tumbuh bareng", element: "wood-yang" },
+      { text: "Seru, spontan, dan konek secara perasaan", element: "fire-yang" },
+      { text: "Bisa diandalkan, hangat, dan bikin aman", element: "earth-yin" },
+      { text: "Saling ngerti dalam dan jujur", element: "water-yin" }
+    ]
+  },
+  {
+    text: "Kalau belajar hal baru, caramu biasanya:",
+    options: [
+      { text: "Langsung coba — belajar dari praktek", element: "wood-yang" },
+      { text: "Belajar bareng atau dari orang yang udah bisa", element: "fire-yin" },
+      { text: "Pelajari teorinya dulu baru praktek", element: "metal-yang" },
+      { text: "Biarkan pemahaman datang sendiri perlahan", element: "water-yin" }
+    ]
+  },
+  {
+    text: "Waktu bikin rencana, kamu lebih suka:",
+    options: [
+      { text: "Garis besar aja, detailnya ngikut nanti", element: "wood-yang" },
+      { text: "Pikirin dampaknya ke orang-orang dulu", element: "earth-yin" },
+      { text: "Rencana detail, langkah per langkah", element: "metal-yang" },
+      { text: "Pertimbangin banyak kemungkinan dulu", element: "water-yang" }
+    ]
+  },
+  {
+    text: "Menurutmu, kelebihan terbesar kamu itu:",
+    options: [
+      { text: "Bisa lihat peluang dan gerak cepat", element: "wood-yang" },
+      { text: "Bisa bikin orang lain semangat dan bergerak", element: "fire-yang" },
+      { text: "Bisa bikin orang merasa dimengerti", element: "earth-yin" },
+      { text: "Bisa lihat hal yang orang lain gak sadar", element: "water-yin" }
+    ]
+  },
+  {
+    text: "Waktu situasi tidak jelas, kamu biasanya:",
+    options: [
+      { text: "Langsung ambil tindakan buat bikin semuanya pasti", element: "wood-yang" },
+      { text: "Jaga semangat orang-orang sekitar tetap up", element: "fire-yang" },
+      { text: "Jadi pegangan buat orang-orang di sekitar", element: "earth-yin" },
+      { text: "Tunggu dan amati sampai polanya kelihatan", element: "water-yin" }
+    ]
+  },
+  {
+    text: "Kreativitas kamu biasanya muncul lewat:",
+    options: [
+      { text: "Bikin sesuatu yang baru dari nol", element: "wood-yang" },
+      { text: "Ekspresi diri — seni, tampil, berkarya", element: "fire-yang" },
+      { text: "Desain yang cantik dan berguna", element: "metal-yin" },
+      { text: "Pemikiran dalam dan ide-ide besar", element: "water-yin" }
+    ]
+  },
+  {
+    text: "Hal yang paling sering bikin kamu frustrasi:",
+    options: [
+      { text: "Semuanya lambat atau ada hambatan yang gak perlu", element: "wood-yang" },
+      { text: "Orang-orang yang gak antusias atau cuek", element: "fire-yang" },
+      { text: "Ribut-ribut dan suasana yang gak enak", element: "earth-yin" },
+      { text: "Obrolan atau situasi yang dangkal dan gak serius", element: "water-yin" }
+    ]
+  },
+  {
+    text: "Kamu pengen jadi seperti apa dalam 10 tahun ke depan?",
+    options: [
+      { text: "Pemimpin yang berdampak dan punya pengaruh nyata", element: "wood-yang" },
+      { text: "Orang yang menginspirasi banyak orang di mana-mana", element: "fire-yang" },
+      { text: "Punya lingkungan yang nyaman dan harmonis buat orang tersayang", element: "earth-yin" },
+      { text: "Lebih mengenal diri sendiri dan paham dunia lebih dalam", element: "water-yin" }
+    ]
+  }
+];
+
+const results = {
+  "wood-yang": {
+    tag: "Yang Kayu", title: "Sang Pelopor", subtitle: "Selalu mikir tiga langkah ke depan — kadang lupa nikmatin sekarang",
+    element: "🌳 Kayu", energy: "Yang — Keluar", strength: "Visioner, Tekad, Suka Berkembang",
+    desc: "Kamu kayak pohon besar yang terus tumbuh ke atas. Kamu tipe pemimpin alami yang didorong oleh visi dan semangat berkembang. Kuat, protektif, dan selalu pengen maju. Kelebihan terbesarmu: bisa ubah ide jadi aksi nyata.", color: "#4a7c59"
+  },
+  "wood-yin": {
+    tag: "Yin Kayu", title: "Sang Jaringan", subtitle: "Lentur kayak sulur, bisa tumbuh melewati apa aja",
+    element: "🌿 Kayu", energy: "Yin — Ke Dalam", strength: "Fleksibel, Kreatif, Suportif",
+    desc: "Kamu kayak sulur atau bunga — lentur, tangguh, dan suka keindahan serta koneksi. Kamu jagoan dalam bangun relasi dan melewati rintangan dengan cara yang halus.", color: "#4a7c59"
+  },
+  "fire-yang": {
+    tag: "Yang Api", title: "Sang Pemancar", subtitle: "Bikin ruangan jadi lebih hidup — tapi jaga supaya gak kecapekan",
+    element: "🔥 Api", energy: "Yang — Keluar", strength: "Karismatik, Penuh Semangat, Ekspresif",
+    desc: "Kamu kayak matahari siang — terang, hangat, dan susah diabaikan. Energi kamu nular ke orang lain dan kamu punya kemampuan alami buat bikin orang semangat dan termotivasi.", color: "#c0392b"
+  },
+  "fire-yin": {
+    tag: "Yin Api", title: "Sang Motivator", subtitle: "Cahayamu stabil dan terfokus, hangat buat orang-orang terdekat",
+    element: "🕯️ Api", energy: "Yin — Ke Dalam", strength: "Penuh Wawasan, Hangat, Berdedikasi",
+    desc: "Kamu kayak lilin — cahayamu tenang tapi kuat. Kamu sering jadi sumber kehangatan dan arahan buat orang-orang dekat, kasih insight yang dalam dan inspirasi yang gak mencolok.", color: "#c0392b"
+  },
+  "earth-yin": {
+    tag: "Yin Tanah", title: "Sang Pengasuh", subtitle: "Sandaran semua orang — tapi jangan lupa juga rawat diri sendiri",
+    element: "🌍 Tanah", energy: "Yin — Ke Dalam", strength: "Pengasih, Sabar, Pembawa Damai",
+    desc: "Kamu kayak tanah subur — selalu kasih makan dan jaga yang ada di sekitarmu. Kamu jago banget satuin orang, bikin suasana terasa kayak rumah dan penuh rasa memiliki.", color: "#c89b3c"
+  },
+  "earth-yang": {
+    tag: "Yang Tanah", title: "Sang Pelindung", subtitle: "Kayak gunung — gak gampang goyah dan selalu bisa diandalkan",
+    element: "⛰️ Tanah", energy: "Yang — Keluar", strength: "Andal, Membumi, Protektif",
+    desc: "Kamu kayak gunung — kokoh, stabil, dan selalu jadi sandaran. Orang-orang secara alami andalin kamu buat support dan ketenangan. Kamu bangun fondasi yang tahan lama.", color: "#c89b3c"
+  },
+  "metal-yang": {
+    tag: "Yang Logam", title: "Sang Pejuang", subtitle: "Tajam, tepat, dan langsung ke inti masalah",
+    element: "⚔️ Logam", energy: "Yang — Keluar", strength: "Tegas, Disiplin, Terstruktur",
+    desc: "Kamu kayak kapak yang ditempa — tajam, tepat, dan efektif. Kamu orangnya pegang keadilan, suka keteraturan, dan punya kemampuan buat potong kebingungan dan bela yang benar.", color: "#7f8c8d"
+  },
+  "metal-yin": {
+    tag: "Yin Logam", title: "Sang Perfeksionis", subtitle: "Mata tajam buat detail dan keindahan yang orang lain gak sadar",
+    element: "💎 Logam", energy: "Yin — Ke Dalam", strength: "Halus, Detail, Kreatif",
+    desc: "Kamu kayak permata — suka keindahan, detail, dan hal-hal yang berkualitas tinggi. Kamu bawa perspektif unik dan standar yang tinggi dalam banyak hal yang kamu kerjain.", color: "#7f8c8d"
+  },
+  "water-yang": {
+    tag: "Yang Air", title: "Sang Ahli Strategi", subtitle: "Kuat dan terus bergerak seperti ombak yang gak bisa dihentiin",
+    element: "🌊 Air", energy: "Yang — Keluar", strength: "Dinamis, Petualang, Kuat",
+    desc: "Kamu kayak ombak laut — kuat, terus gerak, dan penuh potensi. Kamu didorong buat eksplorasi hal baru dan dorong batas-batas dengan strategi yang matang.", color: "#1a5276"
+  },
+  "water-yin": {
+    tag: "Yin Air", title: "Sang Mistik", subtitle: "Lihat apa yang orang lain lewatin, rasain apa yang orang lain abaiin",
+    element: "🌫️ Air", energy: "Yin — Ke Dalam", strength: "Bijaksana, Intuitif, Reflektif",
+    desc: "Kamu kayak kabut atau hujan — halus, adaptif, dan meresap ke mana-mana. Kamu punya kebijaksanaan dan intuisi yang dalam, bisa baca situasi sebelum orang lain nyadar.", color: "#1a5276"
+  }
+};
+
+let current = 0;
+let answers = [];
+let selected = null;
+
+function renderQuestion() {
+  const q = questions[current];
+  const pct = Math.round(((current + 1) / questions.length) * 100);
+  document.getElementById('q-counter').textContent = `Pertanyaan ${current + 1} dari ${questions.length} · ${pct}%`;
+  document.getElementById('q-label').textContent = `Pertanyaan ${current + 1} dari ${questions.length}`;
+  document.getElementById('progress-bar').style.width = pct + '%';
+  document.getElementById('q-text').textContent = q.text;
+  selected = null;
+  document.getElementById('btn-next').disabled = true;
+
+  const optDiv = document.getElementById('options');
+  optDiv.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="opt-num">${i + 1}</span><span>${opt.text}</span>`;
+    btn.onclick = () => {
+      document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      selected = opt.element;
+      document.getElementById('btn-next').disabled = false;
+    };
+    optDiv.appendChild(btn);
+  });
+
+  const wrap = document.getElementById('question-wrap');
+  wrap.style.animation = 'none';
+  wrap.offsetHeight;
+  wrap.style.animation = 'fadeSlide 0.4s ease';
+}
+
+function showResult() {
+  // tally scores
+  const scores = {};
+  answers.forEach(a => { scores[a] = (scores[a] || 0) + 1; });
+  const winner = Object.entries(scores).sort((a, b) => b[1] - a[1])[0][0];
+  const res = results[winner] || results['water-yin'];
+
+  document.getElementById('res-tag').textContent = res.tag;
+  document.getElementById('res-tag').style.color = res.color;
+  document.getElementById('res-title').textContent = res.title;
+  document.getElementById('res-subtitle').textContent = `"${res.subtitle}"`;
+  document.getElementById('res-element').textContent = res.element;
+  document.getElementById('res-energy').textContent = res.energy;
+  document.getElementById('res-strength').textContent = res.strength;
+  document.getElementById('res-desc').textContent = res.desc;
+
+  document.getElementById('question-wrap').style.display = 'none';
+  const rw = document.getElementById('result-wrap');
+  rw.style.display = 'block';
+  document.getElementById('progress-bar').style.width = '100%';
+  document.getElementById('q-label').textContent = 'Hasil Kamu';
+}
+
+document.getElementById('btn-next').onclick = () => {
+  if (!selected) return;
+  answers.push(selected);
+  if (current < questions.length - 1) {
+    current++;
+    renderQuestion();
+  } else {
+    showResult();
+  }
+};
+
+document.getElementById('btn-retake').onclick = () => {
+  current = 0; answers = []; selected = null;
+  document.getElementById('result-wrap').style.display = 'none';
+  document.getElementById('question-wrap').style.display = 'block';
+  renderQuestion();
+};
+
+renderQuestion();
+</script>
+</body>
+</html>
